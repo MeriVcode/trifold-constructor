@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Конструктор учебных трифолдов А4</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --secondary: #059669;
+    --accent: #d97706;
+    --border-col: #93c5fd;
+    --bg-cover: #f8fafc;
+    --bg-refl: #f0fdf4;
+    --border-refl: #86efac;
+  }
+  body.theme-mint { --primary: #0d9488; --secondary: #059669; --accent: #0284c7; --border-col: #5eead4; --bg-cover: #f0fdfa; --bg-refl: #ecfdf5; --border-refl: #6ee7b7; }
+  body.theme-peach { --primary: #e11d48; --secondary: #d97706; --accent: #9333ea; --border-col: #fda4af; --bg-cover: #fff1f2; --bg-refl: #fffbeb; --border-refl: #fcd34d; }
+  body.theme-bw { --primary: #1e293b; --secondary: #334155; --accent: #475569; --border-col: #64748b; --bg-cover: #ffffff; --bg-refl: #f8fafc; --border-refl: #94a3b8; }
+
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef2f6; margin: 0; padding: 20px; color: #1e293b; }
+
+  .controls { max-width: 1140px; margin: 0 auto 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+  .controls h1 { margin: 0 0 14px 0; font-size: 20px; color: #1e3a8a; }
+  .grid-5 { display: grid; grid-template-columns: 0.9fr 1.3fr 1.2fr 2fr 1.2fr; gap: 10px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #475569; }
+  input[type="text"], select { width: 100%; padding: 8px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13.5px; }
+  .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+  .btn { background: #1d4ed8; color: #fff; border: none; padding: 8px 13px; border-radius: 6px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn-green { background: #059669; }
+  .btn-purple { background: #7c3aed; }
+  .btn-orange { background: #d97706; margin-left: auto; font-size: 14px; }
+  .btn-gray { background: #475569; padding: 4px 9px; font-size: 13px; }
+  .btn-fmt { background: #ffffff; color: #0f172a; border: 1px solid #94a3b8; padding: 4px 10px; font-size: 13.5px; border-radius: 5px; cursor: pointer; }
+  .btn-fmt:hover { background: #e2e8f0; }
+
+  .tool-group { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; padding: 4px 9px; border-radius: 6px; font-size: 12.5px; font-weight: 600; }
+
+  .col-mini-tools { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
+  .mini-btn { background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; padding: 2px 6px; cursor: pointer; color: #334155; font-weight: 600; }
+
+  .sheet-label { text-align: center; font-weight: bold; color: #475569; margin: 14px 0 6px 0; font-size: 14px; }
+  .a4-page { width: 297mm; height: 209mm; background: #fff; margin: 0 auto 20px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid #cbd5e1; overflow: hidden; }
+  .trifold-col { padding: 6mm 6.5mm; border-right: 1px dashed #94a3b8; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .trifold-col:last-child { border-right: none; }
+
+  .task-card { border: 2px solid var(--border-col); border-radius: 12px; padding: 5mm; height: 100%; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
+  .col-header { font-size: 15pt; font-weight: 800; color: #fff; background: var(--primary); border-radius: 8px; padding: 5px 10px; margin-bottom: 8px; text-align: center; outline: none; }
+  .col-header.green { background: var(--secondary); }
+  .col-header.amber { background: var(--accent); }
+  .col-body { font-size: 14pt; line-height: 1.5; white-space: pre-wrap; outline: none; color: #0f172a; }
+
+  .second-task { margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed var(--border-col); }
+  .second-task-title { font-weight: 800; color: var(--primary); font-size: 13.5pt; margin-bottom: 4px; outline: none; }
+
+  .write-lines { margin-top: 6px; display: flex; flex-direction: column; gap: 9.5mm; padding-top: 3mm; }
+  .w-line { border-bottom: 1.5px solid #64748b; height: 2mm; width: 100%; }
+
+  .reflection-box { background: var(--bg-refl); border: 1.5px solid var(--border-refl); border-radius: 8px; padding: 7px 10px; text-align: center; margin-top: 8px; outline: none; }
+  .reflection-title { font-size: 11.5pt; font-weight: 700; color: var(--secondary); margin-bottom: 2px; }
+  .stars-row { font-size: 18pt; letter-spacing: 6px; color: #f59e0b; }
+  body.theme-bw .stars-row { color: #1e293b; }
+  .reflection-sub { font-size: 10pt; color: #475569; }
+
+  .slot-img-wrap { margin-top: 6px; text-align: center; }
+  .slot-img-wrap img { max-width: 100%; max-height: 44mm; object-fit: contain; }
+
+  .cover-col { text-align: center; background: var(--bg-cover); }
+  .cover-title { font-size: 19pt; font-weight: 900; color: var(--primary); margin-top: 3mm; line-height: 1.25; outline: none; }
+  .cover-img-box { width: 100%; height: 92mm; border: 2px dashed var(--border-col); border-radius: 12px; margin: 4mm 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; cursor: pointer; }
+  .cover-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .student-fields { text-align: left; font-size: 13pt; border-top: 2px solid #cbd5e1; padding-top: 8px; line-height: 1.9; font-weight: 600; outline: none; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { background: none; padding: 0; margin: 0; }
+    .controls, .sheet-label, .col-mini-tools { display: none !important; }
+    .a4-page { box-shadow: none; border: none; margin: 0; page-break-after: always; }
+    .a4-page:last-child { page-break-after: auto; }
+    .cover-img-box { border: none; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+.trifold-col {position:relative;}
+.floating-picture {position:absolute; z-index:5; cursor:move; touch-action:none; user-select:none;}
+.floating-picture img {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.floating-picture.selected {outline:2px solid #2563eb;}
+.picture-grip {display:none;position:absolute;right:-5px;bottom:-5px;width:14px;height:14px;background:white;border:2px solid #2563eb;cursor:nwse-resize;touch-action:none;}
+.selected .picture-grip {display:block;}
+.align-btn svg {display:block;width:18px;height:18px;}
+@media print {.floating-picture.selected{outline:none;} .picture-grip{display:none!important;} .col-mini-tools{display:flex!important;visibility:hidden;} .cover-img-box{visibility:hidden;} .a4-page{border:1px solid transparent;}}
+
+@media screen {
+ body {background:#f4f1eb;}
+ .controls {background:#fffdf9;border:1px solid #e1e5da;border-radius:20px;box-shadow:0 8px 28px #29463c12;}
+ .brand-head {display:flex;align-items:center;gap:15px;background:linear-gradient(110deg,#e1eee5,#f9e9d8);border:1px solid #dce5d8;border-radius:15px;padding:17px 20px;margin-bottom:20px;}
+ .brand-icon {display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#fffdf8;color:#416c60;flex-shrink:0;}
+ .brand-name {font-size:23px;font-weight:750;color:#31594e;letter-spacing:-.4px;}
+ .brand-name span {font-size:15px;font-weight:600;white-space:nowrap;}
+ .controls h1 {font-size:15px;font-weight:500;color:#52675f;margin:5px 0 0;}
+ .controls label {color:#45645b;}
+ .controls input[type=text],.controls select {border-color:#c8d6cd;background:#fffefa;border-radius:8px;}
+ .tool-group {background:#eef3ed;border:1px solid #e0e8df;border-radius:9px;}
+ .btn-fmt {border-color:#c4d2c8;border-radius:7px;}
+ .btn-green {background:#477c69;} .btn-purple {background:#786b91;} .btn-orange {background:#a7613d;} .btn-gray {background:#526e64;}
+ .sheet-label {color:#52675f;}
+}
+#fontColor {width:34px;height:30px;padding:2px;border:1px solid #aebfb4;border-radius:6px;background:white;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="brand-head"><div class="brand-icon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 8l9-3 9 3 8-3v23l-8 3-9-3-9 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 5v23M23 8v23" stroke="currentColor" stroke-width="2"/><path d="M8 13l3-1m6 1 3 1m6-1 2-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div><div class="brand-name">«Интерактивная мастерская» <span>М. Братухина</span></div><h1>Конструктор учебных трифолдов А4</h1></div></div>
+  <div class="grid-5">
+    <div>
+      <label>Класс</label>
+      <select id="grade">
+        <option value="1 класс">1 класс</option>
+        <option value="2 класс">2 класс</option>
+        <option value="3 класс" selected>3 класс</option>
+        <option value="4 класс">4 класс</option>
+      </select>
+    </div>
+    <div>
+      <label>Предмет</label>
+      <select id="subject">
+        <option value="Русский язык" selected>Русский язык</option>
+        <option value="Математика">Математика</option>
+        <option value="Литературное чтение">Литературное чтение</option>
+        <option value="Окружающий мир">Окружающий мир</option>
+      </select>
+    </div>
+    <div>
+      <label>Программа (УМК)</label>
+      <select id="umk">
+        <option value="Школа России" selected>Школа России</option>
+        <option value="Перспектива">Перспектива</option>
+        <option value="Школа 21 века">Школа 21 века</option>
+        <option value="ФГОС">ФГОС</option>
+      </select>
+    </div>
+    <div>
+      <label>Тема урока</label>
+      <input type="text" id="topic" value="Правописание суффиксов -ик, -ек, -ок" oninput="document.getElementById('coverTitle').innerText = this.value">
+    </div>
+    <div>
+      <label>Цель трифолда</label>
+      <select id="goal">
+        <option value="повторение и закрепление материала">Повторение и закрепление</option>
+        <option value="изучение новой темы">Изучение новой темы</option>
+        <option value="проверка знаний">Проверка знаний</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar-row">
+    <button class="btn btn-green" onclick="copyTasksPrompt()">1. Промпт для Алисы (10 заданий)</button>
+    <button class="btn btn-purple" onclick="showImagePrompts()">2. Три промпта для картинок</button>
+
+    <div class="tool-group" title="Выделите нужный текст мышкой в макете и нажмите кнопку">
+      <span>Текст:</span>
+      <button class="btn-fmt" onmousedown="event.preventDefault(); formatText('bold')"><b>Ж</b></button>
+      <button class="btn-fmt" onmousedown="event.preventDefault(); formatText('italic')"><i>К</i></button>
+      <button class="btn-fmt" onmousedown="event.preventDefault(); formatText('underline')"><u>Ч</u></button>
+      <button class="btn-fmt" style="background:#fef08a;" onmousedown="event.preventDefault(); toggleHighlight()">Маркер</button>
+    </div>
+
+ <div class="tool-group"><span>Выравнивание:</span><button class="btn-fmt align-btn" title="По левому краю" aria-label="По левому краю" onmousedown="event.preventDefault()" onclick="alignText('justifyLeft')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4h16"/><path d="M2 8h10"/><path d="M2 12h16"/><path d="M2 16h12"/></svg></button><button class="btn-fmt align-btn" title="По центру" aria-label="По центру" onmousedown="event.preventDefault()" onclick="alignText('justifyCenter')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.0 4h16"/><path d="M5.0 8h10"/><path d="M2.0 12h16"/><path d="M4.0 16h12"/></svg></button><button class="btn-fmt align-btn" title="По правому краю" aria-label="По правому краю" onmousedown="event.preventDefault()" onclick="alignText('justifyRight')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4h16"/><path d="M8 8h10"/><path d="M2 12h16"/><path d="M6 16h12"/></svg></button><button class="btn-fmt align-btn" title="По ширине" aria-label="По ширине" onmousedown="event.preventDefault()" onclick="alignText('justifyFull')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4h16"/><path d="M2 8h16"/><path d="M2 12h16"/><path d="M2 16h16"/></svg></button></div><div class="tool-group"><span>Картинка:</span><button class="btn-fmt" onclick="resizePicture(0.9)">−</button><button class="btn-fmt" onclick="resizePicture(1.1)">+</button><button class="btn-fmt" onclick="replacePicture()">Заменить</button><button class="btn-fmt" onclick="deletePicture()">Удалить</button></div>
+    <div class="tool-group">
+      <span>Цвет макета:</span>
+      <select onchange="document.body.className = this.value" style="padding:3px 6px; font-size:12.5px;">
+        <option value="">Синий</option>
+        <option value="theme-mint">Мятный</option>
+        <option value="theme-peach">Персиковый</option>
+        <option value="theme-bw">Чёрно-белый</option>
+      </select>
+    </div>
+
+    <div class="tool-group">
+      <span>Шрифт:</span>
+      <button class="btn btn-gray" onmousedown="event.preventDefault()" onclick="changeFontSize(-1)">А-</button>
+      <span id="fontSizeDisplay">Выделите текст</span>
+      <button class="btn btn-gray" onmousedown="event.preventDefault()" onclick="changeFontSize(1)">А+</button>
+    </div>
+
+    <div class="tool-group font-color-group"><span>Цвет шрифта:</span><input id="fontColor" type="color" value="#243c3a" aria-label="Выбрать цвет шрифта" title="Любой цвет" onpointerdown="captureColorRange()" onfocus="captureColorRange()" oninput="applyFontColor(this.value)"><button class="btn-fmt" onmousedown="event.preventDefault()" onclick="applyFontColor(document.getElementById('fontColor').value)">Применить</button><button class="btn-fmt" title="Чёрный цвет" onmousedown="event.preventDefault()" onclick="document.getElementById('fontColor').value='#000000';applyFontColor('#000000')">Чёрный</button></div>
+    <button class="btn btn-orange" onclick="window.print()">Печать / PDF (А4)</button>
+  </div>
+  <div style="font-size:12px;color:#475569;margin-top:8px">Текст: поставьте курсор в абзац или выделите текст. Картинка: щёлкните по ней, перетащите в нужное место или потяните за нижний правый угол. Кнопки − и + меняют размер выбранной картинки.</div>
+</div>
+
+<input type="file" id="hiddenImgInput" accept="image/*" style="display:none" onchange="handleImageSelected(event)">
+
+<div class="sheet-label">Лист 1 — Внешняя сторона</div>
+<div class="a4-page">
+  <div class="trifold-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="addSecondTask('col1-content')">+ 2-е задание</button>
+      <button class="mini-btn" onclick="addLine('lines1')">+ Строка</button>
+      <button class="mini-btn" onclick="removeLine('lines1')">- Строка</button>
+      <button class="mini-btn" onclick="triggerImageUpload('img-slot-1')">+ Картинка</button>
+    </div>
+    <div class="task-card">
+      <div id="col1-content">
+        <div class="col-header amber" contenteditable="true">Разминка</div>
+        <div class="col-body" contenteditable="true"><b>Вставь пропущенные буквы и выдели суффиксы:</b>
+
+ключ__к, замоч__к, мяч__к,
+кусточ__к, сыноч__к, платоч__к,
+ореш__к, кружоч__к, звоноч__к.</div>
+      </div>
+      <div>
+        <div class="write-lines" id="lines1">
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+        </div>
+        <div class="slot-img-wrap" id="img-slot-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trifold-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="addSecondTask('col2-content')">+ 2-е задание</button>
+      <button class="mini-btn" onclick="triggerImageUpload('img-slot-2')">+ Картинка</button>
+    </div>
+    <div class="task-card">
+      <div id="col2-content">
+        <div class="col-header green" contenteditable="true">Памятка-помощник</div>
+        <div class="col-body" contenteditable="true"><b>1. Измени слово (нет кого? чего?):</b>
+• гласная убежала — пиши <b>-ЕК</b> (замочек — нет замочка);
+• гласная осталась — пиши <b>-ИК</b> (ключик — нет ключика).
+
+<b>2. Под ударением после шипящих</b> пиши <b>-ОК</b> (кружок, дружок).</div>
+      </div>
+      <div>
+        <div class="slot-img-wrap" id="img-slot-2"></div>
+        <div class="reflection-box" contenteditable="true">
+          <div class="reflection-title">Оцени свою работу на уроке:</div>
+          <div class="stars-row">☆ ☆ ☆</div>
+          <div class="reflection-sub">Раскрась 3 звёздочки, если всё получилось!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trifold-col cover-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="triggerImageUpload('coverImgBox')">Загрузить картинку на обложку</button>
+    </div>
+    <div class="cover-title" contenteditable="true" id="coverTitle">Правописание суффиксов -ик, -ек, -ок</div>
+    <div class="cover-img-box" id="coverImgBox" onclick="triggerImageUpload('coverImgBox')">
+      <span style="color:#64748b; font-size:14px;">Нажмите сюда, чтобы вставить<br>картинку с обложки</span>
+    </div>
+    <div class="student-fields" contenteditable="true">
+      Ученик(ца): _____________________<br>
+      Класс: ________ Дата: ___________
+    </div>
+  </div>
+</div>
+
+<div class="sheet-label">Лист 2 — Внутренняя сторона</div>
+<div class="a4-page">
+  <div class="trifold-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="addSecondTask('col4-content')">+ 2-е задание</button>
+      <button class="mini-btn" onclick="addLine('lines4')">+ Строка</button>
+      <button class="mini-btn" onclick="removeLine('lines4')">- Строка</button>
+      <button class="mini-btn" onclick="triggerImageUpload('img-slot-4')">+ Картинка</button>
+    </div>
+    <div class="task-card">
+      <div id="col4-content">
+        <div class="col-header" contenteditable="true">Задание 1</div>
+        <div class="col-body" contenteditable="true"><b>Запиши слова, вставляя нужный суффикс (-ИК, -ЕК, -ОК):</b>
+
+билет__, орех__, корабл__,
+дружоч__, карандаш__, листоч__.</div>
+      </div>
+      <div>
+        <div class="write-lines" id="lines4">
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+        </div>
+        <div class="slot-img-wrap" id="img-slot-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trifold-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="addSecondTask('col5-content')">+ 2-е задание</button>
+      <button class="mini-btn" onclick="addLine('lines5')">+ Строка</button>
+      <button class="mini-btn" onclick="removeLine('lines5')">- Строка</button>
+      <button class="mini-btn" onclick="triggerImageUpload('img-slot-5')">+ Картинка</button>
+    </div>
+    <div class="task-card">
+      <div id="col5-content">
+        <div class="col-header" contenteditable="true">Задание 2 • Ловушка</div>
+        <div class="col-body" contenteditable="true"><b>Найди ошибки Незнайки. Запиши все слова правильно на строчках ниже:</b>
+
+ключек, мячик, кусточик,
+замочик, сыночек, петушек.</div>
+      </div>
+      <div>
+        <div class="write-lines" id="lines5">
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+        </div>
+        <div class="slot-img-wrap" id="img-slot-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trifold-col">
+    <div class="col-mini-tools">
+      <button class="mini-btn" onclick="addSecondTask('col6-content')">+ 2-е задание</button>
+      <button class="mini-btn" onclick="addLine('lines6')">+ Строка</button>
+      <button class="mini-btn" onclick="removeLine('lines6')">- Строка</button>
+      <button class="mini-btn" onclick="triggerImageUpload('img-slot-6')">+ Картинка</button>
+    </div>
+    <div class="task-card">
+      <div id="col6-content">
+        <div class="col-header green" contenteditable="true">Задание 3 • Итог</div>
+        <div class="col-body" contenteditable="true"><b>Составь и запиши 2 красивых предложения со словами «ключик» и «замочек»:</b></div>
+      </div>
+      <div>
+        <div class="write-lines" id="lines6">
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+        </div>
+        <div class="slot-img-wrap" id="img-slot-6"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentFontSize = 14;
+  let activeImageTargetId = null;
+
+  function formatText(command) {
+    document.execCommand(command, false, null);
+  }
+
+  function toggleHighlight() {
+    const currentBg = document.queryCommandValue('backColor');
+    if (currentBg === 'rgb(254, 240, 138)' || currentBg === '#fef08a') {
+      document.execCommand('hiliteColor', false, 'transparent');
+    } else {
+      document.execCommand('hiliteColor', false, '#fef08a');
+    }
+  }
+
+  function changeFontSize(delta) {
+    const sel = getSelection();
+    const r = sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
+    if (!r || r.collapsed) { document.getElementById('fontSizeDisplay').textContent = 'Выделите текст'; return; }
+    const editable = n => (n.nodeType === 1 ? n : n.parentElement).closest('[contenteditable=true]');
+    const root = editable(r.startContainer);
+    if (!root || root !== editable(r.endContainer)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const parts = []; let n;
+    while ((n = walker.nextNode())) {
+      if (!r.intersectsNode(n) || !n.length) continue;
+      const start = n === r.startContainer ? r.startOffset : 0;
+      const end = n === r.endContainer ? r.endOffset : n.length;
+      if (end <= start) continue;
+      const size = parseFloat(getComputedStyle(n.parentElement).fontSize) * 0.75;
+      parts.push({n,start,end,size:Math.max(6,Math.min(72,Math.round((size+delta)*10)/10))});
+    }
+    if (!parts.length) return;
+    const spans = [];
+    for (const part of parts) {
+      let node = part.n;
+      if (part.end < node.length) node.splitText(part.end);
+      if (part.start > 0) node = node.splitText(part.start);
+      const span = document.createElement('span'); span.style.fontSize = part.size + 'pt';
+      node.parentNode.insertBefore(span,node); span.appendChild(node); spans.push(span);
+    }
+    const next = document.createRange(); next.setStart(spans[0].firstChild,0);
+    const last = spans[spans.length-1].firstChild; next.setEnd(last,last.length);
+    sel.removeAllRanges(); sel.addRange(next); savedRange = next.cloneRange();
+    document.getElementById('fontSizeDisplay').textContent = parts.every(p=>p.size===parts[0].size) ? parts[0].size+' pt' : 'Разный размер';
+  }
+
+  function copyTasksPrompt() {
+    const grade = document.getElementById('grade').value;
+    const subject = document.getElementById('subject').value;
+    const umk = document.getElementById('umk').value;
+    const topic = document.getElementById('topic').value.trim();
+    const goal = document.getElementById('goal').value;
+
+    let mechanics = 'разминка, «Найди ошибку Незнайки», «Четвёртый лишний», «Собери пару», мини-шифровка, вопрос на смекалку, творческое задание и короткая памятка-алгоритм';
+    if (subject === 'Математика') {
+      mechanics = 'цепочка вычислений, блиц-задача с жизненным сюжетом, «Найди ошибку в решении», «Сравни величины», логическая задача-ловушка и короткая памятка-алгоритм';
+    } else if (subject === 'Литературное чтение') {
+      mechanics = '«Узнай героя или произведение по описанию», «Восстанови порядок событий», «Найди ошибку в фактах», словарная разминка, вопрос на размышление и короткая памятка о произведении';
+    } else if (subject === 'Окружающий мир') {
+      mechanics = 'игра «Верю — не верю», «Распредели на 2 группы», «Четвёртый лишний», загадка о природе, вопрос на смекалку и короткая памятка-вывод';
+    }
+
+    const prompt = `Ты — опытный учитель начальных классов высшей категории и методист, автор рабочих тетрадей по программе "${umk}". Составь банк из 10 разнообразных, интересных и компактных заданий для учебного буклета-трифолда. Предмет: ${subject}. Класс: ${grade}. Тема: "${topic}". Цель: ${goal}. Используй разные игровые механики: ${mechanics}. Каждое задание должно быть коротким (до 200-250 знаков), с чёткой инструкцией для ребёнка, без ответов внутри текста задания. Выдай пронумерованный список от 1 до 10.`;
+
+    navigator.clipboard.writeText(prompt).then(() => { alert(`Промпт по предмету «${subject}» скопирован! Вставьте его в Алису.`); });
+  }
+
+  function showImagePrompts() {
+    const grade = document.getElementById('grade').value;
+    const subject = document.getElementById('subject').value;
+    const topic = document.getElementById('topic').value.trim();
+    if (!topic) { alert('Введите тему урока.'); return; }
+    const base = `Создай иллюстрацию для учебного трифолда А4. Предмет: ${subject}. Класс: ${grade}. Тема: «${topic}». `;
+    const prompts = [
+      base + 'Вертикальная сюжетная иллюстрация для обложки, соотношение сторон 3:4. Покажи узнаваемые предметы и действия, непосредственно связанные с темой. Выразительная композиция, современная детская книжная иллюстрация, мягкие цвета, чёткие детали, светлый фон. Без текста и надписей.',
+      base + 'Компактная учебная иллюстрация для внутренней панели, горизонтальная композиция 4:3. Наглядно покажи ключевое понятие темы через конкретный пример, сравнение или последовательность действий, подходящую возрасту. Соблюдай предметную точность. Чистый белый фон, крупные детали, минимум декора. Без надписей, формул и случайных символов.',
+      base + 'Создай отдельный декоративный элемент: один дружелюбный персонаж или небольшая группа предметов, непосредственно связанных с темой. Компактная квадратная композиция, объёмная детская книжная иллюстрация, чёткий силуэт, прозрачный фон PNG (если недоступен — чистый белый). Без текста, рамок и водяных знаков.'
+    ];
+    let dialog = document.getElementById('imagePromptDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog'); dialog.id = 'imagePromptDialog';
+      dialog.style.cssText = 'width:min(720px,90vw);max-height:85vh;overflow:auto;border:1px solid #cbd5e1;border-radius:16px;padding:24px;color:#243047;background:white;';
+      document.body.appendChild(dialog);
+    }
+    dialog.replaceChildren();
+    const heading = document.createElement('h2'); heading.textContent = 'Три промпта для иллюстраций'; dialog.appendChild(heading);
+    const names = ['1. Обложка','2. Учебная иллюстрация','3. Декоративный элемент'];
+    prompts.forEach((prompt,i) => {
+      const label = document.createElement('h3'); label.textContent = names[i]; dialog.appendChild(label);
+      const area = document.createElement('textarea'); area.value = prompt; area.style.cssText='width:100%;min-height:110px;box-sizing:border-box;font:inherit;padding:10px;resize:vertical;'; dialog.appendChild(area);
+      const button = document.createElement('button'); button.className='btn btn-purple'; button.textContent='Копировать'; button.onclick=async()=>{try {await navigator.clipboard.writeText(area.value); button.textContent='Скопировано!';} catch(e){area.focus();area.select();if(document.execCommand('copy'))button.textContent='Скопировано!';else button.textContent='Нажмите Ctrl+C';}}; dialog.appendChild(button);
+    });
+    const close = document.createElement('button'); close.className='btn'; close.textContent='Закрыть'; close.style.cssText='display:block;margin-top:20px;'; close.onclick=()=>dialog.close(); dialog.appendChild(close); dialog.showModal();
+  }
+
+  function addSecondTask(containerId) {
+    const container = document.getElementById(containerId);
+    if (container.querySelector('.second-task')) { alert('В этой колонке уже есть второе задание!'); return; }
+    const div = document.createElement('div');
+    div.className = 'second-task';
+    div.innerHTML = `<div class="second-task-title" contenteditable="true">Дополнительное задание</div><div class="col-body" contenteditable="true" style="font-size:${currentFontSize}pt"><b>Вставьте сюда формулировку:</b> и текст второго задания...</div>`;
+    container.appendChild(div);
+  }
+
+  function addLine(linesId) {
+    const line = document.createElement('div');
+    line.className = 'w-line';
+    document.getElementById(linesId).appendChild(line);
+  }
+
+  function removeLine(linesId) {
+    const box = document.getElementById(linesId);
+    if (box.lastElementChild) box.removeChild(box.lastElementChild);
+  }
+
+  function triggerImageUpload(targetId) {
+    activeImageTargetId = targetId;
+    document.getElementById('hiddenImgInput').click();
+  }
+
+  let savedRange=null, selectedPicture=null;
+  document.addEventListener('selectionchange',()=>{
+    const sel=getSelection(); if(!sel.rangeCount)return;
+    const r=sel.getRangeAt(0), el=r.commonAncestorContainer;
+    if((el.nodeType===1?el:el.parentElement).closest('[contenteditable=true]')) {
+      savedRange=r.cloneRange();
+      if(!r.collapsed) { const node=r.startContainer; const pt=parseFloat(getComputedStyle(node.nodeType===1?node:node.parentElement).fontSize)*0.75; document.getElementById('fontSizeDisplay').textContent=Math.round(pt*10)/10+' pt'; }
+    }
+  });
+  function alignText(cmd){
+    if(!savedRange || !savedRange.commonAncestorContainer.isConnected)return;
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(savedRange);
+    document.execCommand(cmd,false,null);
+  }
+  function selectPicture(p){if(selectedPicture)selectedPicture.classList.remove('selected');selectedPicture=p;if(p)p.classList.add('selected');}
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.floating-picture,.controls'))selectPicture(null);});
+  function fitPicture(p,w){const col=p.parentElement, ratio=Number(p.dataset.ratio); const x=p.offsetLeft,y=p.offsetTop;w=Math.max(1,Math.min(w,col.clientWidth-x,(col.clientHeight-y)*ratio));p.style.width=w+'px';p.style.height=w/ratio+'px';}
+  function resizePicture(f){if(selectedPicture)fitPicture(selectedPicture,selectedPicture.offsetWidth*f);}
+  function replacePicture(){if(selectedPicture)triggerImageUpload(selectedPicture.dataset.target);}
+  function deletePicture(){if(!selectedPicture)return;const slot=document.getElementById(selectedPicture.dataset.target);if(slot.id==='coverImgBox')slot.style.visibility='';selectedPicture.remove();selectedPicture=null;}
+  function handleImageSelected(event){
+    const file=event.target.files[0], target=activeImageTargetId;event.target.value='';if(!file||!target)return;
+    const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{
+      const slot=document.getElementById(target), col=slot.closest('.trifold-col');
+      const old=Array.from(col.querySelectorAll('.floating-picture')).find(p=>p.dataset.target===target);
+      const p=document.createElement('div');p.className='floating-picture';p.dataset.target=target;p.dataset.ratio=img.naturalWidth/img.naturalHeight;
+      const w=old?old.offsetWidth:Math.min(slot.clientWidth||col.clientWidth-48, col.clientWidth-48, target==='coverImgBox'?300:165);
+      const sr=slot.getBoundingClientRect(),cr=col.getBoundingClientRect();
+      p.style.left=(old?old.offsetLeft:Math.max(0,(col.clientWidth-w)/2))+'px';
+      p.style.top=(old?old.offsetTop:Math.max(0,Math.min(sr.top-cr.top,col.clientHeight- w/Number(p.dataset.ratio)-12)))+'px';
+      if(old)old.remove();img.alt='Иллюстрация';img.draggable=false;p.append(img);const grip=document.createElement('span');grip.className='picture-grip';p.append(grip);col.append(p);fitPicture(p,w);if(target==='coverImgBox')slot.style.visibility='hidden';selectPicture(p);
+      p.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();selectPicture(p);const resize=e.target===grip, sx=e.clientX,sy=e.clientY,x=p.offsetLeft,y=p.offsetTop,width=p.offsetWidth; p.setPointerCapture(e.pointerId);
+        const move=ev=>{if(resize){fitPicture(p,width+(ev.clientX-sx+(ev.clientY-sy)*Number(p.dataset.ratio))/2);}else{p.style.left=Math.max(0,Math.min(col.clientWidth-p.offsetWidth,x+ev.clientX-sx))+'px';p.style.top=Math.max(0,Math.min(col.clientHeight-p.offsetHeight,y+ev.clientY-sy))+'px';}};
+        const stop=()=>{p.removeEventListener('pointermove',move);p.removeEventListener('pointerup',stop);p.removeEventListener('pointercancel',stop);};p.addEventListener('pointermove',move);p.addEventListener('pointerup',stop);p.addEventListener('pointercancel',stop);
+      });
+    };img.src=reader.result;};reader.readAsDataURL(file);
+  }
+
+  let colorRange = null;
+  function captureColorRange(){
+    const sel=getSelection();
+    if(sel.rangeCount && !sel.isCollapsed){
+      const r=sel.getRangeAt(0);const el=r.commonAncestorContainer;
+      if((el.nodeType===1?el:el.parentElement).closest('[contenteditable=true]')) colorRange=r.cloneRange();
+    } else if(savedRange && !savedRange.collapsed) colorRange=savedRange.cloneRange();
+  }
+  function applyFontColor(color){
+    const sel=getSelection();
+    const current=sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0) : null;
+    const valid=r=>r && !r.collapsed && r.commonAncestorContainer.isConnected && (r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentElement).closest('[contenteditable=true]');
+    const r=valid(current)?current.cloneRange():valid(colorRange)?colorRange.cloneRange():valid(savedRange)?savedRange.cloneRange():null;
+    if(!r){document.getElementById('fontSizeDisplay').textContent='Выделите текст';return;}
+    const root=valid(r);root.focus({preventScroll:true});sel.removeAllRanges();sel.addRange(r);
+    document.execCommand('foreColor',false,color);
+    if(sel.rangeCount){savedRange=sel.getRangeAt(0).cloneRange();colorRange=savedRange.cloneRange();}
+  }
+  document.addEventListener('pointerdown',e=>{if(e.target.closest('[contenteditable=true]'))colorRange=null;});
+</script>
+</body>
+</html>
